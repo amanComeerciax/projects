@@ -45,8 +45,10 @@ export const PERSONAL_INFO = {
   location: "Ahmedabad, India (Available Worldwide & Remote)",
   availability: "Available for Freelance, Collaborations & Full-Time Roles",
   email: "amanmemon0014@gmail.com",
-  github: "https://github.com/Memon-Mohammad-Aman",
+  phone: "+91 9265588226",
+  github: "https://github.com/amanComeerciax",
   linkedin: "https://www.linkedin.com/in/mohammad-aman-memon/",
+  portfolio: "https://mohammadaman.in",
   twitter: "https://twitter.com",
   discord: "https://discord.com",
   resumeUrl: "https://www.mohammadaman.in/resume/Mo.Amaan_CV2%202.pdf",
@@ -65,6 +67,36 @@ export const STATS = [
 ];
 
 export const PROJECTS: Project[] = [
+  {
+    id: "pratiksha-cake",
+    title: "Pratiksha Cake House",
+    tagline: "Bakery & Cake Shop in Ahmedabad",
+    description: "A modern website for Cake House Motera by Pratiksha, featuring an elegant design for a bakery and cake shop.",
+    longDescription: "Pratiksha Cake House is an online presence for a premium bakery in Ahmedabad, featuring a beautifully designed interface to showcase their cakes, pastries, and bakery items.",
+    category: "Web Apps",
+    image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=1200&auto=format&fit=crop",
+    techStack: ["Next.js", "Tailwind CSS"],
+    liveUrl: "https://pratikshacake.vercel.app/",
+    githubUrl: "https://github.com/Memon-Mohammad-Aman",
+    featured: true,
+    metrics: [{ label: "Performance", value: "A+" }],
+    keyFeatures: ["Modern UI", "Menu Showcase"]
+  },
+  {
+    id: "f4-fitness",
+    title: "F4 Fitness",
+    tagline: "Ahmedabad's premier gym",
+    description: "F4 Fitness is Ahmedabad's premier gym offering world-class equipment, expert trainers, and personalized fitness programs.",
+    longDescription: "A dynamic website for F4 Fitness, showcasing their facilities, training programs, pricing, and expert trainers to help users transform their body and life.",
+    category: "Web Apps",
+    image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200&auto=format&fit=crop",
+    techStack: ["Next.js", "Tailwind CSS"],
+    liveUrl: "https://f4fitness.vercel.app/",
+    githubUrl: "https://github.com/Memon-Mohammad-Aman",
+    featured: true,
+    metrics: [{ label: "Lighthouse", value: "100" }],
+    keyFeatures: ["Class Schedules", "Membership Plans"]
+  },
   {
     id: "thecheesecakecorner",
     title: "The Cheesecake Corner",

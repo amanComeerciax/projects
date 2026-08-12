@@ -23,8 +23,15 @@ export function CanvasWrapper() {
     <div className="w-full h-full absolute inset-0 pointer-events-auto">
       <Canvas
         camera={{ position: [0, 0, 6], fov: 45 }}
-        dpr={[1, 2]}
-        gl={{ antialias: true, alpha: true }}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: false,
+          alpha: true,
+          powerPreference: 'low-power',
+          stencil: false,
+          depth: true,
+        }}
+        performance={{ min: 0.5 }}
       >
         <Suspense fallback={null}>
           <HeroShape />

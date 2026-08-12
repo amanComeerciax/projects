@@ -36,7 +36,7 @@ export function HeroShape() {
       <pointLight position={[-10, -10, -5]} intensity={2} color="#fbbf24" />
       <pointLight position={[5, -5, 5]} intensity={1.5} color="#00d1b2" />
 
-      {/* Floating 3D Morphing Icosahedron Core */}
+      {/* Floating 3D Morphing Icosahedron Core — reduced detail from 64 to 16 */}
       <Float speed={2} rotationIntensity={1.5} floatIntensity={2}>
         <mesh
           ref={meshRef}
@@ -44,7 +44,7 @@ export function HeroShape() {
           onPointerOut={() => setHovered(false)}
           scale={hovered ? 2.2 : 2.0}
         >
-          <icosahedronGeometry args={[1, 64]} />
+          <icosahedronGeometry args={[1, 16]} />
           <MeshDistortMaterial
             color={hovered ? '#34d399' : '#10b981'}
             attach="material"
@@ -56,9 +56,9 @@ export function HeroShape() {
           />
         </mesh>
 
-        {/* Surrounding Wireframe Ring */}
+        {/* Surrounding Wireframe Ring — reduced segments from 100 to 48 */}
         <mesh ref={torusRef} scale={3.2}>
-          <torusGeometry args={[1, 0.03, 16, 100]} />
+          <torusGeometry args={[1, 0.03, 16, 48]} />
           <meshStandardMaterial
             color="#fbbf24"
             wireframe={true}
@@ -68,9 +68,9 @@ export function HeroShape() {
         </mesh>
       </Float>
 
-      {/* Ambient Particle Dust Constellation */}
+      {/* Ambient Particle Dust — reduced from 200 total to 80 total */}
       <Sparkles
-        count={120}
+        count={50}
         scale={12}
         size={2.5}
         speed={0.4}
@@ -78,7 +78,7 @@ export function HeroShape() {
         color="#00d1b2"
       />
       <Sparkles
-        count={80}
+        count={30}
         scale={10}
         size={3}
         speed={0.6}

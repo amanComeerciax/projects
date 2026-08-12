@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import { FolderGit2, ExternalLink, Sparkles, ArrowRight, Eye, LayoutGrid } from 'lucide-react';
 import { PROJECTS, Project } from '@/data/portfolioData';
 import { ProjectModal } from '@/components/ui/ProjectModal';
@@ -10,127 +10,159 @@ import { Badge } from '@/components/ui/badge';
 
 const CATEGORIES = ['All', 'Fullstack', '3D & AI', 'Web Apps'];
 
-interface TiltCardProps {
+interface LaptopCardProps {
   project: Project;
   onSelect: (p: Project) => void;
   className?: string;
 }
 
-function TiltCard({ project, onSelect, className = '' }: TiltCardProps) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+function LaptopCard({ project, onSelect, className = '' }: LaptopCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
 
-  const rotateX = useTransform(y, [-100, 100], [10, -10]);
-  const rotateY = useTransform(x, [-100, 100], [-10, 10]);
+  // Only load iframe when card is visible in viewport, unload when not
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
 
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set(e.clientX - centerX);
-    y.set(e.clientY - centerY);
-  }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: '200px 0px', threshold: 0.01 }
+    );
 
-  function handleMouseLeave() {
-    x.set(0);
-    y.set(0);
-  }
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <motion.div
-      style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      initial={{ opacity: 0, y: 30 }}
+      ref={cardRef}
+      initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className={`glass-card rounded-3xl overflow-hidden group flex flex-col justify-between cursor-pointer border border-white/10 hover:border-white/50 transition-all duration-300 shadow-xl ${className}`}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className={`group cursor-pointer ${className}`}
       onClick={() => onSelect(project)}
       data-cursor="pointer"
     >
-      <div>
-        {/* Project Image Preview */}
-        <div className="relative w-full h-52 overflow-hidden bg-zinc-900">
-          <img
-            src={project.image}
-            alt={project.title}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out grayscale hover:grayscale-0"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-          
-          {/* Top Category Badge */}
-          <div className="absolute top-4 left-4 z-10">
-            <Badge variant="secondary" className="bg-black/80 border border-white/15 text-white text-xs font-mono backdrop-blur-md">
-              {project.category}
-            </Badge>
+      {/* Laptop Mockup */}
+      <div className="relative">
+        {/* Laptop Screen */}
+        <div className="relative rounded-t-xl border-[3px] border-b-0 border-[#3a3a3a] bg-[#1a1a1a] p-[6px] pt-[6px]">
+          {/* Camera Notch */}
+          <div className="absolute top-[2px] left-1/2 -translate-x-1/2 z-20 flex items-center gap-1">
+            <div className="w-[6px] h-[6px] rounded-full bg-[#2a2a2a] border border-[#444]" />
           </div>
 
-          {/* Quick Hover Quick Look Overlay */}
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-            <span className="px-4 py-2 rounded-xl bg-black/90 text-white font-semibold text-xs flex items-center gap-2 border border-white/20 shadow-xl">
-              <Eye className="w-4 h-4 text-white" />
-              <span>View Case Study</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Content Body */}
-        <div className="p-6">
-          <h3 className="text-xl font-bold text-white mb-2 group-hover:text-gray-300 transition-colors flex items-center justify-between">
-            <span>{project.title}</span>
-            <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
-          </h3>
-          <p className="text-gray-400 text-sm mb-6 line-clamp-2 font-light">
-            {project.description}
-          </p>
-
-          {/* Tech Stack Pills */}
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {project.techStack.slice(0, 4).map((tech) => (
-              <span
-                key={tech}
-                className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-gray-300 text-[11px] font-mono"
-              >
-                {tech}
-              </span>
-            ))}
-            {project.techStack.length > 4 && (
-              <span className="px-2 py-1 text-[11px] font-mono text-gray-500">
-                +{project.techStack.length - 4}
-              </span>
+          {/* Screen Bezel */}
+          <div className="relative w-full aspect-[16/10] rounded-[6px] overflow-hidden bg-black">
+            {/* Lazy iframe — only mounts when visible */}
+            {isVisible ? (
+              <iframe
+                src={project.liveUrl}
+                title={project.title}
+                className="w-[400%] h-[400%] origin-top-left border-0 pointer-events-none bg-zinc-900"
+                style={{ transform: 'scale(0.25)' }}
+                loading="lazy"
+              />
+            ) : (
+              /* Placeholder when not visible */
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-white/10 border-t-white/40 rounded-full animate-spin" />
+              </div>
             )}
+
+            {/* Hover overlay */}
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-500 flex items-center justify-center opacity-0 group-hover:opacity-100">
+              <span className="px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md text-white font-semibold text-sm flex items-center gap-2 border border-white/20 shadow-2xl scale-90 group-hover:scale-100 transition-transform duration-300">
+                <Eye className="w-4 h-4" />
+                View Project
+              </span>
+            </div>
+
+            {/* Category badge on screen */}
+            <div className="absolute top-3 left-3 z-10">
+              <Badge variant="secondary" className="bg-black/70 border border-white/15 text-white text-[10px] font-mono backdrop-blur-md px-2 py-0.5">
+                {project.category}
+              </Badge>
+            </div>
           </div>
         </div>
+
+        {/* Laptop Base / Chin */}
+        <div className="relative">
+          <div className="w-full h-[3px] bg-gradient-to-b from-[#2a2a2a] to-[#333]" />
+          <div
+            className="relative w-[108%] -left-[4%] h-[14px] bg-gradient-to-b from-[#3a3a3a] to-[#2a2a2a] rounded-b-xl"
+            style={{ clipPath: 'polygon(4% 0%, 96% 0%, 100% 100%, 0% 100%)' }}
+          >
+            <div className="absolute bottom-[2px] left-1/2 -translate-x-1/2 w-[15%] h-[3px] bg-[#444] rounded-full" />
+          </div>
+        </div>
+
+        {/* Shadow under laptop */}
+        <div className="absolute -bottom-3 left-[10%] right-[10%] h-6 bg-white/5 rounded-[50%] blur-xl" />
       </div>
 
-      {/* Card Footer Actions */}
-      <div className="px-6 pb-6 pt-2 border-t border-white/5 flex items-center justify-between">
-        <span className="text-xs font-mono text-gray-400 flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-white" />
-          Featured Build
-        </span>
-        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-          <a
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors flex items-center justify-center"
-            aria-label="GitHub"
-            data-cursor="pointer"
-          >
-            <GithubIcon className="w-4 h-4" />
-          </a>
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center"
-            aria-label="Live Demo"
-            data-cursor="pointer"
-          >
-            <ExternalLink className="w-4 h-4" />
-          </a>
+      {/* Content Below Laptop */}
+      <div className="mt-6 px-1">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-lg font-bold text-white group-hover:text-gray-200 transition-colors truncate pr-3">
+            {project.title}
+          </h3>
+          <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
+        </div>
+        <p className="text-gray-400 text-sm mb-4 line-clamp-2 font-light leading-relaxed">
+          {project.description}
+        </p>
+
+        {/* Tech Stack */}
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {project.techStack.slice(0, 3).map((tech) => (
+            <span
+              key={tech}
+              className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-gray-300 text-[11px] font-mono"
+            >
+              {tech}
+            </span>
+          ))}
+          {project.techStack.length > 3 && (
+            <span className="px-2 py-1 text-[11px] font-mono text-gray-500">
+              +{project.techStack.length - 3}
+            </span>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between pt-3 border-t border-white/5">
+          <span className="text-xs font-mono text-gray-500 flex items-center gap-1.5">
+            <Sparkles className="w-3 h-3 text-emerald-400" />
+            {project.featured ? 'Featured' : 'Project'}
+          </span>
+          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+              aria-label="GitHub"
+              data-cursor="pointer"
+            >
+              <GithubIcon className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-lg bg-white/5 hover:bg-white/15 text-gray-400 hover:text-white transition-colors"
+              aria-label="Live Demo"
+              data-cursor="pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </div>
     </motion.div>
@@ -168,7 +200,7 @@ export function ProjectsSection() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4"
         >
-          Featured Projects & Case Studies
+          Mohammad Aman Memon&apos;s Featured Projects
         </motion.h2>
 
         <motion.p
@@ -211,7 +243,7 @@ export function ProjectsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-32">
           {filteredProjects.map((project) => (
-            <TiltCard
+            <LaptopCard
               key={project.id}
               project={project}
               onSelect={(p) => setActiveModalProject(p)}

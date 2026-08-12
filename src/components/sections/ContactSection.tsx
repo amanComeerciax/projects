@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Send, MessageSquare, CheckCircle2, MapPin } from 'lucide-react';
+import { Mail, Send, MessageSquare, CheckCircle2, MapPin, Phone, Globe } from 'lucide-react';
 import { PERSONAL_INFO } from '@/data/portfolioData';
 import { GithubIcon, LinkedinIcon, TwitterIcon } from '@/components/ui/Icons';
 
@@ -91,6 +91,40 @@ export function ContactSection() {
                   <span className="text-xs font-mono text-gray-400 block">Direct Email</span>
                   <span className="text-sm font-semibold text-white group-hover:text-emerald-300 transition-colors">
                     {PERSONAL_INFO.email}
+                  </span>
+                </div>
+              </a>
+
+              <a
+                href={`tel:${PERSONAL_INFO.phone}`}
+                className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-400/40 hover:bg-white/10 transition-all group"
+                data-cursor="pointer"
+              >
+                <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                  <Phone className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-xs font-mono text-gray-400 block">Phone</span>
+                  <span className="text-sm font-semibold text-white group-hover:text-blue-300 transition-colors">
+                    {PERSONAL_INFO.phone}
+                  </span>
+                </div>
+              </a>
+
+              <a
+                href={PERSONAL_INFO.portfolio}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-400/40 hover:bg-white/10 transition-all group"
+                data-cursor="pointer"
+              >
+                <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+                  <Globe className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-xs font-mono text-gray-400 block">Portfolio</span>
+                  <span className="text-sm font-semibold text-white group-hover:text-purple-300 transition-colors">
+                    mohammadaman.in
                   </span>
                 </div>
               </a>
